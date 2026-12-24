@@ -10,15 +10,9 @@
 <meta property="og:site_name" content="Ember &amp; Brew">
 <meta property="og:title" content="Ember &amp; Brew — Your Cozy Night Room">
 <meta property="og:description" content="Brew espresso, draw latte art, tend the hearth, launch fireworks over snowy mountains, and spin vinyl playlists with a purring cat.">
-<meta property="og:image" content="/og-image.jpg">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Ember &amp; Brew — A cozy HD-2D night room diorama with coffee bar, snowy mountain window, fireworks, vinyl player, fireplace, and cat">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Ember &amp; Brew — Your Cozy Night Room">
 <meta name="twitter:description" content="Brew espresso, draw latte art, tend the hearth, launch fireworks over snowy mountains, and spin vinyl in a cozy night-time diorama.">
-<meta name="twitter:image" content="/og-image.jpg">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; frame-src https://open.spotify.com https://www.youtube.com https://youtube.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>
@@ -66,6 +60,22 @@ button.on{background:#ffcf6e;color:#1a1030}
 #zen-out:hover,#zen-out:focus{opacity:1}
 body.zen #back,body.zen #top-r,body.zen #hud,body.zen #panel,body.zen #player,body.zen #review{display:none!important}
 body.zen #zen-out{display:block!important}
+@media(max-width:720px){
+  html,body{font-size:14px}
+  #back{top:calc(8px + env(safe-area-inset-top));left:8px;padding:4px 8px;font-size:12px}
+  #top-r{top:calc(8px + env(safe-area-inset-top));right:8px;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 110px)}
+  #top-r button{padding:4px 7px;font-size:12px}
+  #hud{bottom:calc(6px + env(safe-area-inset-bottom));width:96vw;padding:7px 8px;max-height:36vh;overflow-y:auto;font-size:13px}
+  #hud button{padding:4px 8px;margin:2px;font-size:12px}
+  #surl{width:calc(100% - 96px);font-size:12px;padding:3px 6px}
+  #panel{top:auto;right:50%;transform:translateX(50%);bottom:calc(118px + env(safe-area-inset-bottom));width:94vw;max-height:42vh;font-size:13px;padding:8px 10px}
+  #player{left:8px;top:calc(52px + env(safe-area-inset-top));width:min(310px,calc(100vw - 16px))}
+  #zen-out{top:calc(8px + env(safe-area-inset-top));right:8px;font-size:12px;padding:3px 8px}
+}
+@media(max-width:480px){
+  #top-r{max-width:calc(100vw - 98px)}
+  #player{top:calc(78px + env(safe-area-inset-top))}
+}
 </style></head><body>
 <canvas id="gl"></canvas><button id="back">Whole room</button><div id="top-r"><button id="zen" title="Hide UI (H)">Hide UI</button><button id="cust">Customize</button><button id="env" class="on">Env on</button><button id="snd" class="on">Sound on</button></div><button id="zen-out" hidden title="Show UI (H)">Show UI</button><div id="panel" hidden></div><div id="player" hidden></div><div id="review" hidden></div>
 <div id="hud"><div id="msg" aria-live="polite"></div><div id="meter"><div id="zone"></div><div id="pin"></div></div><div id="bar"></div></div>
@@ -74,6 +84,8 @@ body.zen #zen-out{display:block!important}
 const T=THREE,R=Math.random,$=id=>document.getElementById(id),cv=$('gl');
 const ren=new T.WebGLRenderer({canvas:cv});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene,cam=new T.PerspectiveCamera(38,1,.1,80);
+scene.background=new T.Color(0x0b0816);
+scene.fog=new T.FogExp2(0x120d22,.024);
 
 function canvas(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return c}
 function tex(c,rx=1,ry=1){const t=new T.CanvasTexture(c);t.magFilter=T.NearestFilter;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);return t}
@@ -90,20 +102,28 @@ const glowM=c=>new T.MeshBasicMaterial({color:c});
 // room
 const walls=[];
 const addWall=(w,h,d,x,y,z,tw,th)=>{const o=box(w,h,d,x,y,z,tm(BRICK,tw,th));walls.push({o,w:tw,h:th});return o};
-const floorMesh=box(16,.4,9,0,-.2,1,tm(WOOD,16,9));
+const floorMesh=box(24,.4,16,0,-.2,3.2,tm(WOOD,24,16));
 [[-3.7,3.5,8.6,7],[6.6,3.5,2.8,7],[2.9,.7,4.6,1.4],[2.9,6,4.6,2.4]].forEach(([x,y,w,h])=>addWall(w,h,.4,x,y,-3.2,w,h));
 [-7.6,7.6].forEach(x=>addWall(.4,7,7,x,3.5,0,7,7));
 [[2.9,1.4,4.9,.18],[2.9,4.8,4.9,.18],[.6,3.1,.18,3.5],[5.2,3.1,.18,3.5],[2.9,3.1,.08,3.4]].forEach(([x,y,w,h])=>box(w,h,.5,x,y,-3.1,0x8a5a3a));
 [[.35,0xa8354f],[5.45,0xa8354f]].forEach(([x,c])=>{for(let i=0;i<4;i++)cyl(.13,.17,3.9,x+(i-1.5)*.17,2.9,-2.8+(i%2)*.08,c)});
 const rug=add(new T.CircleGeometry(2,32),mat(0xffffff),.6,.01,.6);rug.rotation.x=-1.57;rug.scale.y=.6;
 
-// outside: snow mountains
+// outside: starry snow mountains
 const out=o=>(o.castShadow=false,o);
-out(add(new T.PlaneGeometry(40,26),glowM(0xffffff),4,4,-11)).material.map=tex(canvas(4,64,g=>{const q=g.createLinearGradient(0,0,0,64);q.addColorStop(.3,'#0a1030');q.addColorStop(.65,'#44538f');g.fillStyle=q;g.fillRect(0,0,4,64)}));
+out(add(new T.PlaneGeometry(56,36),glowM(0xffffff),2,6,-11.5)).material.map=tex(canvas(128,128,g=>{
+  const q=g.createLinearGradient(0,0,0,128);
+  q.addColorStop(0,'#0b0816');q.addColorStop(.32,'#141538');q.addColorStop(.62,'#354275');q.addColorStop(.85,'#15142d');q.addColorStop(1,'#0b0816');
+  g.fillStyle=q;g.fillRect(0,0,128,128);
+  for(let i=0;i<90;i++){g.fillStyle=R()<.25?'#ffe9a8':'#dce6ff';g.fillRect(R()*128|0,R()*72|0,1,1)}
+}));
 out(add(new T.CircleGeometry(.4,24),glowM(0xfff2c8),6,6,-10.5));
 [[-1,4.5],[2.5,5.4],[6,4.2],[9,5]].forEach(([x,h],i)=>{const z=-9.5-i*.1;out(add(new T.ConeGeometry(h*.8,h,6),glowM(0x2c3766),x,h/2-.6,z));out(add(new T.ConeGeometry(h*.29,h*.36,6),glowM(0xc9d6f5),x,h*.82-.58,z+.02))});
 for(let i=0;i<22;i++){const x=-3+i*.6,h=.9+R();[0,1].forEach(j=>out(add(new T.ConeGeometry(.45-j*.12,h,7),glowM(0x12203a),x,h*.4+j*h*.35,-7-(i%3)*.4)))}
-[5.9,6.5].forEach(y=>box(16,.22,.3,0,y,-2.9,0x4a2c1a));
+[5.9,6.5,7.3,8.3].forEach(y=>box(18,.24,.35,0,y,-2.9,0x3a2316));
+box(18,3,.4,0,8.7,-3.1,0x241612);
+// subtle front floor edge trim fading into darkness
+box(24,.28,.4,0,-.08,8.5,0x231610);
 // counter and coffee gear
 box(4.4,1.2,1.2,-3.2,.6,-2.3,tm(STONE,4.4,1.2));box(4.6,.14,1.35,-3.2,1.27,-2.25,tm(WOOD,4.6,1.4));
 box(3,.1,.45,-3.5,3.4,-2.8,0x8a5a3a);[0x62b6a8,0xffb454,0xef7a85,0xf4ead8,0x7a8fd0].forEach((c,i)=>cyl(.17,.14,.34,-4.7+i*.55,3.62,-2.8,c));
@@ -239,7 +259,7 @@ function setSpriteTex(mesh,w,h,rects){const old=mesh.material.map,nt=tex(spriteA
 const applyChar=()=>setSpriteTex(girl,16,30,charRects(cfg));
 const applyCat=()=>setSpriteTex(cat,20,13,catRects(cfg));
 function applyWall(){const w=WALLS[cfg.wall]||WALLS[0];walls.forEach(x=>{const old=x.o.material.map;x.o.material.map=tex(w.c,x.w/1.6,x.h/1.6);x.o.material.needsUpdate=true;if(old)old.dispose()})}
-function applyFloor(){const fl=FLOORS[cfg.floor]||FLOORS[0],old=floorMesh.material.map;floorMesh.material.map=tex(fl.c,16/1.6,9/1.6);floorMesh.material.needsUpdate=true;if(old)old.dispose()}
+function applyFloor(){const fl=FLOORS[cfg.floor]||FLOORS[0],old=floorMesh.material.map;floorMesh.material.map=tex(fl.c,24/1.6,16/1.6);floorMesh.material.needsUpdate=true;if(old)old.dispose()}
 function applyRug(){const old=rug.material.map;rug.material.map=tex(rugCanvas(RUGS[cfg.rug]||RUGS[0]));rug.material.needsUpdate=true;if(old)old.dispose()}
 applyWall();applyFloor();applyRug();
 
@@ -824,7 +844,7 @@ for(let i=0;i<80;i++)mist.add({x:R()*14-7,y:R()*5,z:R()*5-2.5,vx:(R()-.5)*.002,v
 const eye=V3(0,6,16),look=V3(0,2,0),clock=new T.Clock;let W=0,Ht=0,f=0;
 function loop(){const dt=Math.min(.05,clock.getDelta()),k=dt*60;t+=dt;f++;
 if(innerWidth!=W||innerHeight!=Ht){W=innerWidth;Ht=innerHeight;const d=Math.min(devicePixelRatio,1.5);ren.setPixelRatio(d);ren.setSize(W,Ht,false);rt.setSize(W*d,Ht*d);fx.uniforms.px.value.set(1/W,1/Ht)}
-const[p,l,fit]=VIEW[view],z=Math.max(1,fit/(W/Ht)),tl=V3(...l),tp=V3(...p).sub(tl).multiplyScalar(z).add(tl),e=1-Math.exp(-3*dt);
+const[p,l,fit]=VIEW[view],z=Math.max(1,Math.min(2.05,fit/(W/Ht))),tl=V3(...l),tp=V3(...p).sub(tl).multiplyScalar(z).add(tl),e=1-Math.exp(-3*dt);
 eye.lerp(tp,e);look.lerp(tl,e);cam.position.copy(eye);cam.position.x+=(R()-.5)*shake;cam.position.y+=(R()-.5)*shake;shake*=Math.pow(.84,k);cam.lookAt(look);cam.aspect=W/Ht;cam.setViewOffset(W,Ht,0,$('hud').offsetHeight*.4,W,Ht);
 for(const a of [...tw]){a.t=Math.min(1,a.t+dt/a.d);a.fn(a.t*a.t*(3-2*a.t));if(a.t==1){tw.splice(tw.indexOf(a),1);a.r()}}
 drops.forEach(d=>d.visible=false);
