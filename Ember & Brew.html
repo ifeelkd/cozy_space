@@ -10,14 +10,15 @@
 <meta property="og:site_name" content="Ember &amp; Brew">
 <meta property="og:title" content="Ember &amp; Brew — Your Cozy Night Room">
 <meta property="og:description" content="Brew espresso, draw latte art, tend the hearth, launch fireworks over snowy mountains, and spin vinyl playlists with a purring cat.">
-<meta property="og:image" content="/og-image.png">
+<meta property="og:image" content="/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Ember &amp; Brew — A cozy HD-2D night room diorama with coffee bar, snowy mountain window, fireworks, vinyl player, fireplace, and cat">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ember &amp; Brew — Your Cozy Night Room">
 <meta name="twitter:description" content="Brew espresso, draw latte art, tend the hearth, launch fireworks over snowy mountains, and spin vinyl in a cozy night-time diorama.">
-<meta name="twitter:image" content="/og-image.png">
+<meta name="twitter:image" content="/og-image.jpg">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; frame-src https://open.spotify.com https://www.youtube.com https://youtube.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>
@@ -61,8 +62,12 @@ button.on{background:#ffcf6e;color:#1a1030}
 #zone{position:absolute;left:68%;width:18%;height:100%;background:#4fbf7a}
 #pin{position:absolute;top:-4px;width:6px;height:20px;background:#fff}
 [hidden]{display:none!important}
+#zen-out{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:40;opacity:.32;transition:opacity .2s;font-size:13px;padding:4px 9px;margin:0}
+#zen-out:hover,#zen-out:focus{opacity:1}
+body.zen #back,body.zen #top-r,body.zen #hud,body.zen #panel,body.zen #player,body.zen #review{display:none!important}
+body.zen #zen-out{display:block!important}
 </style></head><body>
-<canvas id="gl"></canvas><button id="back">Whole room</button><div id="top-r"><button id="cust">Customize</button><button id="env" class="on">Env on</button><button id="snd" class="on">Sound on</button></div><div id="panel" hidden></div><div id="player" hidden></div><div id="review" hidden></div>
+<canvas id="gl"></canvas><button id="back">Whole room</button><div id="top-r"><button id="zen" title="Hide UI (H)">Hide UI</button><button id="cust">Customize</button><button id="env" class="on">Env on</button><button id="snd" class="on">Sound on</button></div><button id="zen-out" hidden title="Show UI (H)">Show UI</button><div id="panel" hidden></div><div id="player" hidden></div><div id="review" hidden></div>
 <div id="hud"><div id="msg" aria-live="polite"></div><div id="meter"><div id="zone"></div><div id="pin"></div></div><div id="bar"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
@@ -798,10 +803,12 @@ function renderCust(){
     addRow('Carpet',RUGS,(r,i)=>{const b=mk('button','opt'+(cfg.rug==i?' on':''),r.n);b.style.borderLeft=`8px solid ${r.bg}`;b.onclick=()=>set('rug',i,applyRug);return b});
   }
 }
+const toggleZen=()=>{S.click();document.body.classList.toggle('zen')};
+$('zen').onclick=$('zen-out').onclick=toggleZen;
 $('env').onclick=toggleEnv;
 $('cust').onclick=()=>{S.click();const p=$('panel');p.hidden=!p.hidden;$('cust').classList.toggle('on',!p.hidden);if(!p.hidden)renderCust()};
 $('back').onclick=()=>go('room');$('snd').onclick=e=>{sound=!sound;e.target.textContent=sound?'Sound on':'Sound off';e.target.classList.toggle('on',!!sound);if(gain)gain.gain.value=sound?.8:0;if(sfx)sfx.gain.setTargetAtTime(sound?.9:0,ac.currentTime,.03)};
-onkeydown=e=>{const v={Escape:'room',1:'coffee',2:'fire',3:'hearth'}[e.key];v&&go(v)};
+onkeydown=e=>{if(e.key=='h'||e.key=='H')return toggleZen();const v={Escape:'room',1:'coffee',2:'fire',3:'hearth'}[e.key];v&&go(v)};
 function fall(x,z,y0,y1,c,size,n=18){drops.forEach((d,i)=>{d.visible=i<n;d.position.set(x+Math.sin(i*7)*.015,y0-((t*2.2+i/n)%1)*(y0-y1),z);d.scale.setScalar(size);d.material.color.set(c)})}
 
 // post: tilt-shift, bloom, grade
