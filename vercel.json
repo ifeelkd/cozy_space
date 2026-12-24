@@ -9,5 +9,16 @@
       "source": "/",
       "destination": "/Ember%20%26%20Brew.html"
     }
+  ],
+  "headers": [
+    {
+      "source": "/og-image.jpg",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    }
   ]
 }
