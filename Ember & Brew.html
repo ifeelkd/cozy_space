@@ -1,9 +1,23 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ember &amp; Brew</title>
+<title>Ember &amp; Brew — Cozy Night Diorama</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1030'/%3E%3Cpath d='M39 14a19 19 0 1 0 13 33 15.5 15.5 0 1 1-13-33z' fill='%23ffe9a8'/%3E%3Ccircle cx='48' cy='18' r='2.2' fill='%23fff6d6'/%3E%3Ccircle cx='52' cy='27' r='1.3' fill='%23ffe9a8'/%3E%3C/svg%3E">
-<meta name="description" content="An HD-2D style diorama of one night-time room. Brew coffee step by step, draw latte art, and launch fireworks outside the window.">
+<meta name="description" content="Step inside a snowy night-time cabin. Brew espresso, draw latte art, tend a crackling hearth, launch fireworks, spin vinyl, and customize your cozy room.">
+<meta name="theme-color" content="#1a1030">
+<meta name="apple-mobile-web-app-title" content="Ember &amp; Brew">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ember &amp; Brew">
+<meta property="og:title" content="Ember &amp; Brew — Your Cozy Night Room">
+<meta property="og:description" content="Brew espresso, draw latte art, tend the hearth, launch fireworks over snowy mountains, and spin vinyl playlists with a purring cat.">
+<meta property="og:image" content="/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ember &amp; Brew — A cozy HD-2D night room diorama with coffee bar, snowy mountain window, fireworks, vinyl player, fireplace, and cat">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ember &amp; Brew — Your Cozy Night Room">
+<meta name="twitter:description" content="Brew espresso, draw latte art, tend the hearth, launch fireworks over snowy mountains, and spin vinyl in a cozy night-time diorama.">
+<meta name="twitter:image" content="/og-image.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; frame-src https://open.spotify.com https://www.youtube.com https://youtube.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>
@@ -267,13 +281,17 @@ function actx(){
   if(ac.state=='suspended')ac.resume();
   return ac;
 }
+const PAN_VINYL={vinyl:0,room:-.58,coffee:-.45,top:-.74,fire:-.8,hearth:-.92};
+const PAN_FIRE={hearth:0,room:.58,fire:.42,top:.56,coffee:.82,vinyl:.9};
+const PAN_WIN={fire:0,room:.28,top:.18,hearth:-.32,coffee:.52,vinyl:.68};
 function initAmb(){
   const mkLoop=(buf,type,freq,q=1)=>{
     const s=ac.createBufferSource();s.buffer=buf;s.loop=true;
     const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
     const g=ac.createGain();g.gain.value=0;
-    s.connect(f).connect(g).connect(sfx);s.start();
-    return{f,g};
+    const p=ac.createStereoPanner();p.pan.value=0;
+    s.connect(f).connect(g).connect(p).connect(sfx);s.start();
+    return{f,g,p};
   };
   amb.fireLow=mkLoop(bb,'lowpass',180);
   amb.fireMid=mkLoop(pb,'bandpass',620,.7);
@@ -285,23 +303,36 @@ function initAmb(){
 function cricket(){
   if(!sound||!envOn||!ac)return;
   const now=ac.currentTime,out=view=='fire'?1:.42,vol=(.014+R()*.01)*out,f=3900+R()*750,n=3+(R()*2|0);
+  const pn=ac.createStereoPanner();pn.pan.value=(PAN_WIN[view]||0)+(R()-.5)*.28;pn.connect(sfx);
   for(let i=0;i<n;i++){
     const t0=now+i*.062,o=ac.createOscillator(),g=ac.createGain();
     o.type='sine';o.frequency.value=f+R()*35;
     g.gain.setValueAtTime(.0001,t0);
     g.gain.linearRampToValueAtTime(vol,t0+.01);
     g.gain.exponentialRampToValueAtTime(.0001,t0+.044);
-    o.connect(g).connect(sfx);o.start(t0);o.stop(t0+.05);
+    o.connect(g).connect(pn);o.start(t0);o.stop(t0+.05);
   }
 }
 function roomAmb(){
   if(!ac||!amb.windLow)return;
-  const now=ac.currentTime,out=(view=='fire'?1:.48)*(envOn?1:0);
+  const now=ac.currentTime,out=(view=='fire'?1:.48)*(envOn?1:0),wp=PAN_WIN[view]||0;
   const gust=.55+.3*Math.sin(t*.19)+.15*Math.sin(t*.47+1.2);
   amb.windLow.g.gain.setTargetAtTime((.035+.055*gust)*out,now,.25);
   amb.windLow.f.frequency.setTargetAtTime((220+260*gust)*(view=='fire'?1.22:.88),now,.25);
+  amb.windLow.p.pan.setTargetAtTime(wp,now,.25);
   amb.windWhistle.g.gain.setTargetAtTime(Math.max(0,gust-.62)*.065*out,now,.3);
   amb.windWhistle.f.frequency.setTargetAtTime(700+440*gust,now,.3);
+  amb.windWhistle.p.pan.setTargetAtTime(wp*1.1,now,.25);
+  if(amb.fireLow){
+    const fp=PAN_FIRE[view]||0;
+    amb.fireLow.p.pan.setTargetAtTime(fp,now,.25);
+    amb.fireMid.p.pan.setTargetAtTime(fp,now,.25);
+  }
+  if(amb.vHiss){
+    const vp=PAN_VINYL[view]||0;
+    amb.vHiss.p.pan.setTargetAtTime(vp,now,.25);
+    amb.vRum.p.pan.setTargetAtTime(vp,now,.25);
+  }
   if(envOn&&R()<.012*(view=='fire'?1.3:1))cricket();
 }
 addEventListener('pointerdown',()=>{if(sound&&!ac)actx()},{once:true});
@@ -452,7 +483,7 @@ const say=s=>$('msg').textContent=s;
 function btn(l,f,on){const b=document.createElement('button');b.textContent=l;b.onclick=f;if(on)b.className='on';$('bar').append(b);return b}
 function ui(note=''){$('bar').replaceChildren();$('back').hidden=view=='room';const co=view=='coffee';$('meter').hidden=!(co&&[0,1,3,4].includes(step)||view=='hearth');$('zone').style.cssText=view=='hearth'?'left:40%;width:40%':'';quiet=0;
 if(view=='vinyl'){
-  say(stream?(playing?`Playing via ${stream.svc} (lift needle to pause).`:`${stream.svc} paused — drop the needle to resume.`):songs.length?(playing?'Playing: ':'Ready: ')+songs[idx].n:playing?'Empty record spinning. Pick Spotify, YouTube, or add local songs.':'Pick Spotify or YouTube to paste a link, or add local audio files.');
+  say(stream?(playing?(stream.svc=='Spotify'?'Spotify loaded — click ▶ inside the player (Spotify requires 1 click).':`Playing via ${stream.svc} (lift needle to pause).`):`${stream.svc} paused — drop the needle to resume.`):songs.length?(playing?'Playing: ':'Ready: ')+songs[idx].n:playing?'Empty record spinning. Pick Spotify, YouTube, or add local songs.':'Pick Spotify or YouTube to paste a link, or add local audio files.');
   const inp=document.createElement('input');inp.id='surl';inp.type='url';
   inp.placeholder=streamSvc=='yt'?'Paste YouTube song or playlist URL':'Paste Spotify song or playlist URL';
   inp.value=lastUrl;
@@ -593,8 +624,8 @@ function parseStream(raw){
     }
     if(h=='youtu.be'||h=='youtube.com'||h=='music.youtube.com'||h=='m.youtube.com'){
       const list=u.searchParams.get('list'),vid=h=='youtu.be'?u.pathname.slice(1).split('/')[0]:u.searchParams.get('v')||(u.pathname.match(/\/(?:embed|shorts|live)\/([^/?#]+)/)||[])[1];
-      if(list&&/^[A-Za-z0-9_-]+$/.test(list)&&!vid)return{svc:'YouTube',src:`https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=1&rel=0&enablejsapi=1`,h:200};
-      if(vid&&/^[A-Za-z0-9_-]{6,}$/.test(vid)){const lp=list&&/^[A-Za-z0-9_-]+$/.test(list)?`&list=${encodeURIComponent(list)}`:'';return{svc:'YouTube',src:`https://www.youtube.com/embed/${encodeURIComponent(vid)}?autoplay=1&rel=0&enablejsapi=1${lp}`,h:200}}
+      if(list&&/^[A-Za-z0-9_-]+$/.test(list)&&!vid)return{svc:'YouTube',src:`https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=1&playsinline=1&rel=0&enablejsapi=1`,h:200};
+      if(vid&&/^[A-Za-z0-9_-]{6,}$/.test(vid)){const lp=list&&/^[A-Za-z0-9_-]+$/.test(list)?`&list=${encodeURIComponent(list)}`:'';return{svc:'YouTube',src:`https://www.youtube.com/embed/${encodeURIComponent(vid)}?autoplay=1&playsinline=1&rel=0&enablejsapi=1${lp}`,h:200}}
     }
   }catch{}
   return null;
@@ -627,6 +658,7 @@ function stopAllMusic(){
 function loadStream(raw){
   const st=parseStream(raw);
   if(!st){say('Please paste a valid Spotify or YouTube song/playlist link.');return}
+  actx();
   lastUrl=raw.trim();stream=st;streamSvc=st.svc=='YouTube'?'yt':'sp';playerMin=0;stop();
   const p=$('player');p.replaceChildren();
   const ph=document.createElement('div');ph.className='ph';
@@ -642,8 +674,11 @@ function loadStream(raw){
   fr.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
   fr.referrerPolicy='strict-origin-when-cross-origin';
   fr.title=`${st.svc} embedded player`;
+  if(st.svc=='YouTube'){
+    fr.onload=()=>{const kick=()=>{if(playing&&stream===st&&playerFr===fr)syncStreamState()};kick();setTimeout(kick,450);setTimeout(kick,1300)};
+  }
   pw.append(fr);p.append(pw);playerFr=fr;
-  playing=1;const a=arm.rotation.y;anim(.6,k=>arm.rotation.y=a+(-.75-a)*k);
+  playing=1;const a=arm.rotation.y;anim(.6,k=>arm.rotation.y=a+(-.75-a)*k).then(()=>{if(playing)S.needle()});
   syncPlayer();
   if(view=='vinyl')ui();
 }
@@ -652,8 +687,14 @@ function initMusicBus(){
   const dry=ac.createGain(),wet=ac.createGain(),lpf=ac.createBiquadFilter(),pan=ac.createStereoPanner(),conv=ac.createConvolver();
   lpf.type='lowpass';lpf.frequency.value=18000;lpf.Q.value=.7;
   // procedural warm wooden room impulse response
-  const irLen=Math.floor(ac.sampleRate*1.3),ir=ac.createBuffer(2,irLen,ac.sampleRate);
-  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<irLen;i++){const e=Math.pow(1-i/irLen,2.6);d[i]=(R()*2-1)*e*.5}}
+  const irLen=Math.floor(ac.sampleRate*1.6),ir=ac.createBuffer(2,irLen,ac.sampleRate);
+  for(let ch=0;ch<2;ch++){
+    const d=ir.getChannelData(ch);
+    // distinct stereo early reflections for wider wooden-room soundstage
+    const taps=ch?[.021,.039,.061]:[.017,.031,.053];
+    taps.forEach((sec,k)=>{const i=Math.floor(sec*ac.sampleRate);if(i<irLen)d[i]+=.45/(k+1)});
+    for(let i=0;i<irLen;i++){const e=Math.pow(1-i/irLen,2.3);d[i]+=(R()*2-1)*e*.38}
+  }
   conv.buffer=ir;
   gain=ac.createGain();gain.gain.value=sound?.8:0;
   gain.connect(lpf);lpf.connect(pan);
@@ -665,7 +706,12 @@ function initMusicBus(){
 function updateMusicSpace(){
   if(!ac||!mBus)return;
   const now=ac.currentTime;
-  const prof=view=='vinyl'?[18000,0,.96,.08]:view=='room'?[4600,-.28,.74,.26]:view=='hearth'?[2400,-.52,.52,.36]:view=='top'?[3400,-.36,.64,.3]:[3200,-.34,.62,.32];
+  const prof=view=='vinyl'?[18000,0,1,.06]
+    :view=='room'?[5200,-.52,.78,.32]
+    :view=='coffee'?[3800,-.45,.68,.34]
+    :view=='top'?[3200,-.72,.58,.42]
+    :view=='fire'?[2900,-.78,.54,.44]
+    :[2100,-.88,.44,.52];
   mBus.lpf.frequency.setTargetAtTime(prof[0],now,.25);
   mBus.pan.pan.setTargetAtTime(prof[1],now,.25);
   mBus.dry.gain.setTargetAtTime(prof[2],now,.25);
@@ -701,12 +747,12 @@ function spin(k){
   updateMusicSpace();
   if(ac&&amb.vHiss){
     const now=ac.currentTime,empty=!songs.length&&!stream,onA=playing&&envOn;
-    amb.vHiss.g.gain.setTargetAtTime(onA?(empty?.075:.018):0,now,.1);
-    amb.vRum.g.gain.setTargetAtTime(onA?(empty?.065:.02):0,now,.1);
+    amb.vHiss.g.gain.setTargetAtTime(onA?(empty?.075:stream?.04:.02):0,now,.1);
+    amb.vRum.g.gain.setTargetAtTime(onA?(empty?.065:stream?.036:.022):0,now,.1);
   }
   if(!playing)return;
   disc.rotation.y-=.06*k;
-  if(envOn&&!stream&&R()<(songs.length?.03:.085))S.tick();
+  if(envOn&&R()<(songs.length?.03:stream?.055:.085))S.tick();
   if(R()<.04)mist.add({x:-5.35+R()*.5-.25,y:1.1,z:.4,vx:(R()-.5)*.006,vy:.008,vz:0,l:1,d:.009,c:new T.Color(COL[R()*5|0])})
 }
 
