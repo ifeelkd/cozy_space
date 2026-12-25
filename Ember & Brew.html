@@ -67,8 +67,9 @@ button.on{background:#ffcf6e;color:#1a1030}
 [hidden]{display:none!important}
 #zen-out{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:40;opacity:.32;transition:opacity .2s;font-size:13px;padding:4px 9px;margin:0}
 #zen-out:hover,#zen-out:focus{opacity:1}
-body.zen #back,body.zen #top-r,body.zen #hud,body.zen #panel,body.zen #player,body.zen #review{display:none!important}
+body.zen #back,body.zen #top-r,body.zen #hud,body.zen #panel,body.zen #player,body.zen #review,body.zen #santa-msg{display:none!important}
 body.zen #zen-out{display:block!important}
+#santa-msg{position:fixed;left:50%;top:calc(54px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 14px;background:#5c1625e8;border:2px solid #ffd27a;box-shadow:0 0 0 3px #1a1030,0 8px 24px #000b;color:#fff2c8;font-size:16px;z-index:25;pointer-events:none;white-space:nowrap}
 @media(max-width:720px){
   html,body{font-size:14px}
   #back{top:calc(8px + env(safe-area-inset-top));left:8px;padding:4px 8px;font-size:12px}
@@ -86,7 +87,7 @@ body.zen #zen-out{display:block!important}
   #player{top:calc(78px + env(safe-area-inset-top))}
 }
 </style></head><body>
-<canvas id="gl"></canvas><button id="back">Whole room</button><div id="top-r"><button id="zen" title="Hide UI (H)">Hide UI</button><button id="cust">Customize</button><button id="env" class="on">Env on</button><button id="snd" class="on">Sound on</button></div><button id="zen-out" hidden title="Show UI (H)">Show UI</button><div id="panel" hidden></div><div id="player" hidden></div><div id="review" hidden></div>
+<canvas id="gl"></canvas><button id="back">Whole room</button><div id="top-r"><button id="xmas" title="Christmas mode">🎄 Xmas</button><button id="zen" title="Hide UI (H)">Hide UI</button><button id="cust">Customize</button><button id="env" class="on">Env on</button><button id="snd" class="on">Sound on</button></div><button id="zen-out" hidden title="Show UI (H)">Show UI</button><div id="santa-msg" hidden></div><div id="panel" hidden></div><div id="player" hidden></div><div id="review" hidden></div>
 <div id="hud"><div id="msg" aria-live="polite"></div><div id="meter"><div id="zone"></div><div id="pin"></div></div><div id="bar"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
@@ -172,7 +173,95 @@ box(.34,.14,.22,7,2.36,-2.35,0xc0392b);
 box(3,.12,.8,3,.95,-2.3,0x8a5a3a);[1.7,4.3].forEach(x=>box(.12,.9,.6,x,.45,-2.3,0x5a3826));
 [0xff5d73,0xffb454,0x7ef29d,0x62d8ff,0xc58bff].forEach((c,i)=>{const x=2+i*.5;cyl(.1,.1,.45,x,1.33,-2.3,c);add(new T.ConeGeometry(.15,.25,12),mat(0xffd27a),x,1.68,-2.3)});
 // string lights
-for(let i=0;i<26;i++){const x=-7+i*.56;add(new T.SphereGeometry(.05),glowM([0xffd27a,0xff8a9a,0x9ae8ff][i%3]),x,5.3-Math.abs(Math.sin(i*.63))*.4,-2.9)}
+const sLights=[],ORIG_LC=[0xffd27a,0xff8a9a,0x9ae8ff],XMAS_LC=[0xff3b4e,0x3bd471,0xffcf54];
+for(let i=0;i<26;i++){const x=-7+i*.56,o=add(new T.SphereGeometry(.05),glowM(ORIG_LC[i%3]),x,5.3-Math.abs(Math.sin(i*.63))*.4,-2.9);sLights.push(o)}
+
+// christmas decorations & santa easter egg
+const xmasGrp=new T.Group;scene.add(xmasGrp);
+// tree in left corner
+const treeX=-6.45,treeZ=-2.05;
+add(new T.CylinderGeometry(.13,.16,.55,10),mat(0x5a341e),treeX,.27,treeZ,xmasGrp);
+[[.85,1.2,1.15],[.68,1.0,1.85],[.5,0.85,2.45],[.32,0.65,2.98]].forEach(([r,h,y])=>add(new T.ConeGeometry(r,h,8),mat(0x1f5c3a,{roughness:.85}),treeX,y,treeZ,xmasGrp));
+const treeStar=add(new T.OctahedronGeometry(.18),glowM(0xffe066),treeX,3.42,treeZ,xmasGrp);
+const treeOrns=[];
+[[.62,1.05,0xff3b4e],[.56,1.25,0xffd24a],[.48,1.72,0x62d8ff],[.42,1.98,0xff3b4e],[.34,2.38,0xffd24a],[.28,2.62,0xff8a9a],[.2,2.92,0x62d8ff]].forEach(([r,y,c],i)=>{
+  for(let j=0;j<2;j++){const a=i*1.9+j*2.9,o=add(new T.SphereGeometry(.055,8,6),glowM(c),treeX+Math.cos(a)*r,y,treeZ+Math.sin(a)*r,xmasGrp);treeOrns.push(o)}
+});
+// gifts under tree
+[[treeX-.38,.16,treeZ+.36,.34,.3,.3,0xc0392b,0xffcf6e],[treeX+.34,.14,treeZ+.42,.28,.26,.28,0x2e865f,0xf4ead8],[treeX+.02,.12,treeZ+.58,.24,.22,.22,0x3f6fb5,0xffcf6e]].forEach(([x,y,z,w,h,d,c,r])=>{
+  add(new T.BoxGeometry(w,h,d),mat(c),x,y,z,xmasGrp);
+  add(new T.BoxGeometry(w+.02,.04,d+.02),mat(r),x,y+h*.15,z,xmasGrp);
+  add(new T.BoxGeometry(.05,h+.02,d+.02),mat(r),x,y,z,xmasGrp);
+});
+// fireplace garland & stockings
+add(new T.BoxGeometry(2.15,.16,.22),mat(0x1f5c3a),6.5,2.24,-2.16,xmasGrp);
+for(let i=0;i<7;i++)treeOrns.push(add(new T.SphereGeometry(.04,6,4),glowM(XMAS_LC[i%3]),5.65+i*.28,2.22-Math.sin(i*.5)*.06,-2.03,xmasGrp));
+[5.95,6.5,7.05].forEach((sx,i)=>{
+  add(new T.BoxGeometry(.16,.34,.08),mat(i==1?0x2f7d4a:0xc93545),sx,1.98,-2.12,xmasGrp);
+  add(new T.BoxGeometry(.2,.08,.1),mat(0xf4ead8),sx,2.14,-2.11,xmasGrp);
+  add(new T.BoxGeometry(.22,.1,.08),mat(i==1?0x2f7d4a:0xc93545),sx+.05,1.8,-2.12,xmasGrp);
+});
+// wreath on wall beside window
+add(new T.TorusGeometry(.36,.09,8,18),mat(0x1f5c3a),-.05,3.85,-2.95,xmasGrp);
+add(new T.BoxGeometry(.18,.12,.06),mat(0xd93545),-.05,4.18,-2.88,xmasGrp);
+add(new T.BoxGeometry(.06,.22,.05),mat(0xd93545),-.11,4.05,-2.88,xmasGrp);
+add(new T.BoxGeometry(.06,.22,.05),mat(0xd93545),.01,4.05,-2.88,xmasGrp);
+// santa sleigh & reindeer pixel sprite (flies outside window at z=-6)
+const santaCanvas=canvas(44,14,g=>{
+  const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  // reindeer
+  r(28,6,9,4,'#8c5630');r(36,3,4,4,'#8c5630');r(39,5,2,2,'#ff2e3d'); // glowing Rudolph nose!
+  r(35,1,1,2,'#d9a868');r(37,0,1,3,'#d9a868');r(38,1,1,1,'#d9a868'); // antlers
+  r(29,10,1,3,'#6b3d20');r(35,10,1,3,'#6b3d20'); // legs
+  r(21,7,8,1,'#ffd27a'); // reins
+  // sleigh
+  r(5,7,14,4,'#b82936');r(4,6,3,5,'#b82936');r(17,6,3,4,'#b82936');
+  r(3,11,18,1,'#ffd27a');r(4,12,16,1,'#ffd27a');r(20,10,2,2,'#ffd27a'); // gold runner
+  // gift sack
+  r(6,3,5,4,'#2f7d4a');r(7,2,3,2,'#ffd27a');
+  // santa
+  r(11,4,6,4,'#d92e3d');r(12,1,4,3,'#f4c29a');r(11,0,5,2,'#d92e3d');r(10,1,1,1,'#fff');r(11,2,5,2,'#fff'); // hat, face, beard
+  r(12,4,1,3,'#fff');r(11,7,6,1,'#1b1026'); // trim & belt
+});
+const santaMap=tex(santaCanvas);
+const santa=add(new T.PlaneGeometry(3.3,1.05),new T.MeshBasicMaterial({map:santaMap,transparent:true,depthWrite:false,side:2}),-9,4.1,-6);
+santa.castShadow=santa.receiveShadow=false;santa.visible=false;
+const isDec25=(()=>{const d=new Date;return d.getMonth()==11&&d.getDate()==25})();
+let xmas=isDec25?1:0;
+try{const sx=localStorage.getItem('emberBrewXmas');if(sx!==null)xmas=sx=='1'?1:0}catch{}
+function applyXmas(){
+  xmasGrp.visible=!!xmas;
+  $('xmas').classList.toggle('on',!!xmas);
+  sLights.forEach((o,i)=>o.material.color.setHex((xmas?XMAS_LC:ORIG_LC)[i%3]));
+}
+applyXmas();
+let santaActive=0,santaX=-1.8,nextSanta=xmas?16+R()*16:65+R()*35,santaMsgT=0;
+function speakSanta(){
+  if(!sound)return;
+  // subtle sleigh bell jingle
+  [1760,2093,2637,2093,2637,3136].forEach((fr,i)=>O(fr,.26,.045,{w:i*.09,at:.003}));
+  try{
+    if('speechSynthesis' in window){
+      speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance('Merry Christmas! Ho! Ho! Ho!');
+      const vs=speechSynthesis.getVoices();
+      const male=vs.find(v=>/en/i.test(v.lang)&&/david|mark|george|daniel|fred|alex|google uk english male|male/i.test(v.name))||vs.find(v=>/en/i.test(v.lang));
+      if(male)u.voice=male;
+      u.pitch=.52;u.rate=.86;u.volume=.95;
+      speechSynthesis.speak(u);
+      return;
+    }
+  }catch{}
+  // fallback jolly deep chuckle if SpeechSynthesis is unavailable
+  [0,.28,.56].forEach(w=>{O(165,.2,.2,{w,to:115,type:'triangle'});N(.14,420,.1,{w,q:2,buf:'p'})});
+}
+function triggerSanta(){
+  if(santaActive)return;
+  santaActive=1;santaX=-1.8;santa.visible=true;
+  const sm=$('santa-msg');sm.textContent='🎅 “Merry Christmas! Ho Ho Ho!”';sm.hidden=false;santaMsgT=t+4.5;
+  speakSanta();
+  nextSanta=xmas?28+R()*24:65+R()*35;
+}
 
 // pixel sprites & customization
 function spriteArt(w,h,rects){return canvas(w+2,h+2,g=>{[[0,1],[2,1],[1,0],[1,2]].forEach(([a,b])=>rects.forEach(r=>{g.fillStyle='#1b1026';g.fillRect(r[0]+a,r[1]+b,r[2],r[3])}));rects.forEach(r=>{g.fillStyle=r[4];g.fillRect(r[0]+1,r[1]+1,r[2],r[3])})})}
@@ -832,12 +921,14 @@ function renderCust(){
     addRow('Carpet',RUGS,(r,i)=>{const b=mk('button','opt'+(cfg.rug==i?' on':''),r.n);b.style.borderLeft=`8px solid ${r.bg}`;b.onclick=()=>set('rug',i,applyRug);return b});
   }
 }
+const toggleXmas=()=>{xmas=xmas?0:1;try{localStorage.setItem('emberBrewXmas',String(xmas))}catch{};applyXmas();if(xmas){[1760,2093,2637].forEach((fr,i)=>O(fr,.28,.055,{w:i*.08,at:.003}));nextSanta=Math.min(nextSanta,6)}else S.click()};
+$('xmas').onclick=toggleXmas;
 const toggleZen=()=>{S.click();document.body.classList.toggle('zen')};
 $('zen').onclick=$('zen-out').onclick=toggleZen;
 $('env').onclick=toggleEnv;
 $('cust').onclick=()=>{S.click();const p=$('panel');p.hidden=!p.hidden;$('cust').classList.toggle('on',!p.hidden);if(!p.hidden)renderCust()};
 $('back').onclick=()=>go('room');$('snd').onclick=e=>{sound=!sound;e.target.textContent=sound?'Sound on':'Sound off';e.target.classList.toggle('on',!!sound);if(gain)gain.gain.value=sound?.8:0;if(sfx)sfx.gain.setTargetAtTime(sound?.9:0,ac.currentTime,.03)};
-onkeydown=e=>{if(e.key=='h'||e.key=='H')return toggleZen();const v={Escape:'room',1:'coffee',2:'fire',3:'hearth'}[e.key];v&&go(v)};
+onkeydown=e=>{if(e.key=='h'||e.key=='H')return toggleZen();if(e.key=='s'||e.key=='S')return triggerSanta();const v={Escape:'room',1:'coffee',2:'fire',3:'hearth'}[e.key];v&&go(v)};
 function fall(x,z,y0,y1,c,size,n=18){drops.forEach((d,i)=>{d.visible=i<n;d.position.set(x+Math.sin(i*7)*.015,y0-((t*2.2+i/n)%1)*(y0-y1),z);d.scale.setScalar(size);d.material.color.set(c)})}
 
 // post: tilt-shift, bloom, grade
@@ -874,6 +965,15 @@ $('pin').style.left=Math.min(98,m*100)+'%';
 if(live&&step==1){knob.rotation.z+=.4*k}
 if((step>3||step==3&&live)&&f%6==0)mist.add({x:cup.position.x+R()*.16-.08,y:cup.position.y+.38,z:cup.position.z,vx:(R()-.5)*.003,vy:.006,vz:0,l:.8,d:.014,c:new T.Color(burntShot?0x3a3230:view=='top'?0x333340:0x999aaa)});
 burn(dt);spin(k);roomAmb();
+if(xmas){treeStar.rotation.y=t*1.8;treeOrns.forEach((o,i)=>o.visible=Math.sin(t*3.2+i*1.7)>-.55);sLights.forEach((o,i)=>o.visible=Math.sin(t*2.8+i*.9)>-.75)}
+else sLights.forEach(o=>o.visible=true);
+if(!santaActive){nextSanta-=dt;if(nextSanta<=0)triggerSanta()}
+else{
+  santaX+=dt*1.95;santa.position.set(santaX,3.95+Math.sin(santaX*.85)*.28,-6);
+  if(R()<.45)fire.add({x:santaX-1.2,y:santa.position.y-.1+(R()-.5)*.2,z:-6,vx:-.01,vy:-.004,vz:0,l:.7,d:.025,c:new T.Color(0xffe08a)});
+  if(santaX>9.2){santaActive=0;santa.visible=false}
+}
+if(santaMsgT&&t>santaMsgT){$('santa-msg').hidden=true;santaMsgT=0}
 flakes.forEach(q=>q.y<0&&(q.y=6));
 if(auto&&f%50==0)rnd();
 mark.visible=view=='coffee'&&step<5&&!busy;if(mark.visible){mark.position.set(...POS[step]);mark.position.y+=Math.sin(t*5)*.06;mark.rotation.y=t*3}
