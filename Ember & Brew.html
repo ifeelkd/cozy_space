@@ -67,9 +67,8 @@ button.on{background:#ffcf6e;color:#1a1030}
 [hidden]{display:none!important}
 #zen-out{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:40;opacity:.32;transition:opacity .2s;font-size:13px;padding:4px 9px;margin:0}
 #zen-out:hover,#zen-out:focus{opacity:1}
-body.zen #back,body.zen #top-r,body.zen #hud,body.zen #panel,body.zen #player,body.zen #review,body.zen #santa-msg{display:none!important}
+body.zen #back,body.zen #top-r,body.zen #hud,body.zen #panel,body.zen #player,body.zen #review{display:none!important}
 body.zen #zen-out{display:block!important}
-#santa-msg{position:fixed;left:50%;top:calc(54px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 14px;background:#5c1625e8;border:2px solid #ffd27a;box-shadow:0 0 0 3px #1a1030,0 8px 24px #000b;color:#fff2c8;font-size:16px;z-index:25;pointer-events:none;white-space:nowrap}
 @media(max-width:720px){
   html,body{font-size:14px}
   #back{top:calc(8px + env(safe-area-inset-top));left:8px;padding:4px 8px;font-size:12px}
@@ -87,7 +86,7 @@ body.zen #zen-out{display:block!important}
   #player{top:calc(78px + env(safe-area-inset-top))}
 }
 </style></head><body>
-<canvas id="gl"></canvas><button id="back">Whole room</button><div id="top-r"><button id="xmas" title="Christmas mode">🎄 Xmas</button><button id="zen" title="Hide UI (H)">Hide UI</button><button id="cust">Customize</button><button id="env" class="on">Env on</button><button id="snd" class="on">Sound on</button></div><button id="zen-out" hidden title="Show UI (H)">Show UI</button><div id="santa-msg" hidden></div><div id="panel" hidden></div><div id="player" hidden></div><div id="review" hidden></div>
+<canvas id="gl"></canvas><button id="back">Whole room</button><div id="top-r"><button id="xmas" title="Christmas mode">🎄 Xmas</button><button id="zen" title="Hide UI (H)">Hide UI</button><button id="cust">Customize</button><button id="env" class="on">Env on</button><button id="snd" class="on">Sound on</button></div><button id="zen-out" hidden title="Show UI (H)">Show UI</button><div id="panel" hidden></div><div id="player" hidden></div><div id="review" hidden></div>
 <div id="hud"><div id="msg" aria-live="polite"></div><div id="meter"><div id="zone"></div><div id="pin"></div></div><div id="bar"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
@@ -235,7 +234,7 @@ function applyXmas(){
   sLights.forEach((o,i)=>o.material.color.setHex((xmas?XMAS_LC:ORIG_LC)[i%3]));
 }
 applyXmas();
-let santaActive=0,santaX=-1.8,nextSanta=xmas?16+R()*16:65+R()*35,santaMsgT=0;
+let santaActive=0,santaX=-1.8,nextSanta=xmas?16+R()*16:65+R()*35;
 function speakSanta(){
   if(!sound)return;
   // classic Jingle Bells melody with gentle sleigh-bell shimmer
@@ -250,7 +249,6 @@ function speakSanta(){
 function triggerSanta(){
   if(santaActive)return;
   santaActive=1;santaX=-1.8;santa.visible=true;
-  const sm=$('santa-msg');sm.textContent='🎅 “Merry Christmas! Ho Ho Ho!”';sm.hidden=false;santaMsgT=t+4.5;
   speakSanta();
   nextSanta=xmas?28+R()*24:65+R()*35;
 }
@@ -965,7 +963,6 @@ else{
   if(R()<.45)fire.add({x:santaX-1.2,y:santa.position.y-.1+(R()-.5)*.2,z:-6,vx:-.01,vy:-.004,vz:0,l:.7,d:.025,c:new T.Color(0xffe08a)});
   if(santaX>9.2){santaActive=0;santa.visible=false}
 }
-if(santaMsgT&&t>santaMsgT){$('santa-msg').hidden=true;santaMsgT=0}
 flakes.forEach(q=>q.y<0&&(q.y=6));
 if(auto&&f%50==0)rnd();
 mark.visible=view=='coffee'&&step<5&&!busy;if(mark.visible){mark.position.set(...POS[step]);mark.position.y+=Math.sin(t*5)*.06;mark.rotation.y=t*3}
